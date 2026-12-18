@@ -5,10 +5,10 @@
 
 This site follows the Apotome Labs SEO + AEO Standard, version 1.1
 (https://www.apotomelabs.com/standards/seo). The shared module in `src/seo/` (apotome-seo
-1.4.2) implements it. These rules apply to every change.
+1.4.4) implements it. These rules apply to every change.
 
-- `src/seo/` is vendored. Never edit it here: change `../apotome-seo/src`, then run
-  `node ../apotome-seo/vendor.mjs <this repo>`. That also refreshes this section.
+- `src/seo/` is vendored. Never edit it here: change `../apotome-catalog/seo/src`, then run
+  `node ../apotome-catalog/seo/vendor.mjs <this repo>`. That also refreshes this section.
 - `src/routes.ts` is the one list of public routes. Each has a `meta.seo` record: `title` (the
   page part only; the brand is added), a unique answer-first `description` of 120 to 160
   characters, `schema` built with the module's builders, and `body` built from the data modules

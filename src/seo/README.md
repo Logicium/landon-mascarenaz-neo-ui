@@ -5,7 +5,7 @@ config produce every page's head, its JSON-LD graph, a static HTML file per
 public route, `sitemap.xml`, `robots.txt`, `llms.txt` and `404.html`. The
 runtime half applies the same head on client navigation.
 
-Vendored into each site (no registry): `node ../apotome-seo/vendor.mjs <site> [--into src/seo]`.
+Vendored into each site (no registry): `node ../apotome-catalog/seo/vendor.mjs <site> [--into src/seo]`.
 Edit the source here, re-run the vendor script, rebuild the site.
 
 ## Wiring a site

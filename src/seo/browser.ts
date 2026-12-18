@@ -1,4 +1,4 @@
-/* vendored from apotome-seo 1.4.2; edit the source, then re-run vendor.mjs */
+/* vendored from apotome-seo 1.4.4; edit the source, then re-run vendor.mjs */
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 /**

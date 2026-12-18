@@ -1,4 +1,4 @@
-/* vendored from apotome-seo 1.4.2; edit the source, then re-run vendor.mjs */
+/* vendored from apotome-seo 1.4.4; edit the source, then re-run vendor.mjs */
 /**
  * The postbuild step: one HTML file per public route, plus sitemap.xml,
  * robots.txt, llms.txt, 404.html and a report. Section 13.3 of the standard.
@@ -185,7 +185,7 @@ export async function prerender(opts: PrerenderOptions): Promise<PrerenderResult
   // 404
   const notFound = resolvePage(site, { title: opts.notFoundTitle ?? 'Page not found', description: `That page is not on ${site.name}.`, noindex: true }, { site, path: '/404', params: {}, data: undefined })
   notFound.body = `<main><h1>Page not found</h1><p>That page is not on ${esc(site.name)}.</p>${navList(site, pages)}</main>`
-  await writeFile(path.join(dist, '404.html'), withAppBody(injectHead(template, headHtml(site, notFound), site.lang ?? 'en'), notFound.body), 'utf8')
+  await writeFile(path.join(dist, '404.html'), withPlainCopy(injectHead(template, headHtml(site, notFound), site.lang ?? 'en'), notFound.body), 'utf8')
 
   await writeFile(path.join(dist, 'sitemap.xml'), buildSitemap(site, pages), 'utf8')
   await writeFile(path.join(dist, 'robots.txt'), buildRobots(site), 'utf8')
@@ -403,7 +403,8 @@ async function writeAll(dist: string, template: string, site: SiteConfig, pages:
     const file = fileFor(dist, p.path, layout)
     await mkdir(path.dirname(file), { recursive: true })
     let html = injectHead(bases?.get(p.path) ?? template, headHtml(site, p), site.lang ?? 'en')
-    if (p.body) html = withAppBody(html, p.body)
+    // a body another step rendered is the app's own markup and is hydrated in place; ours is plain copy the app replaces
+    if (p.body) html = bases?.has(p.path) ? withAppBody(html, p.body) : withPlainCopy(html, p.body)
     await writeFile(file, html, 'utf8')
     written.push(path.relative(dist, file).split(path.sep).join('/'))
   }
@@ -445,4 +446,17 @@ export function emptyAppDiv(html: string): string {
 export function withAppBody(html: string, body: string): string {
   const b = appDivBounds(html)
   return b ? `${html.slice(0, b.start)}${body}${html.slice(b.end)}` : html
+}
+
+const COPY_STYLE = '<style>[data-seo-copy]{display:none}</style><noscript><style>[data-seo-copy]{display:block}</style></noscript>'
+
+/**
+ * Put a page's plain copy inside #app, out of sight. The copy is for crawlers
+ * and for readers without JavaScript, who do see it. The app replaces it when
+ * it mounts, and until then a first visit must not flash that text, unstyled,
+ * before the page or its loader.
+ */
+export function withPlainCopy(html: string, body: string): string {
+  const out = withAppBody(html, `<div data-seo-copy>${body}</div>`)
+  return out.includes(COPY_STYLE) ? out : out.replace(/[ \t]*<\/head>/i, `    ${COPY_STYLE}\n  </head>`)
 }
